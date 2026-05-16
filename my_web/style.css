@@ -1,0 +1,317 @@
+/* RESET */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  overflow-x:hidden;
+  background:lavender;
+  color:rgb(10, 9, 9);
+}
+
+/* HERO SECTION */
+
+.hero{
+  width:100%;
+  height:100vh;
+
+  position:relative;
+
+  display:flex;
+  align-items:center;
+
+  padding:0 8%;
+
+  overflow:hidden;
+}
+
+/* BACKGROUND IMAGE */
+
+.hero::before{
+  content:"";
+
+  position:absolute;
+  inset:0;
+
+  background:
+    linear-gradient(
+      rgba(148, 156, 160, 0.45),
+      rgba(15, 14, 14, 0.496)
+    ),
+    url("images/me.jpg.png");
+
+  background-size:contain;
+  background-repeat:no-repeat;
+
+  /* PERFECT POSITIONING */
+  background-position:right 5% bottom 1%;
+
+  z-index:-2;
+}
+
+/* BLUE OVERLAY */
+
+.hero::after{
+  content:"";
+
+  position:absolute;
+  inset:0;
+
+  background:
+    linear-gradient(
+      120deg,
+     rgba(53, 82, 131, 0.8),
+        rgba(121, 136, 138, 0.4)
+    );
+
+  z-index:-1;
+}
+
+/* NAVBAR */
+
+nav{
+  position:absolute;
+
+  top:0;
+  left:0;
+
+  width:100%;
+
+  padding:20px 6%;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  z-index:10;
+}
+
+.logo{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:2px;
+}
+
+.logo span{
+  display:block;
+
+  margin-top:4px;
+
+  font-size:12px;
+  font-weight:300;
+
+  letter-spacing:4px;
+}
+
+/* NAV LINKS */
+
+.nav-links{
+  display:flex;
+  gap:40px;
+  margin-right:300px;
+
+  list-style:none;
+}
+
+.nav-links a{
+  text-decoration:none;
+  color:black;
+
+  font-weight: bold;
+  font-size:14px;
+  font-family: "Playfair Display", serif;
+
+  transition:0.3s;
+}
+
+.nav-links a:hover{
+  color:#fff;
+}
+
+/* HERO CONTENT */
+
+.hero-content{
+  max-width:600px;
+  z-index:2;
+}
+
+.hero-content h1{
+    font-family: "Playfair Display", serif;
+  font-size:70px;
+  line-height:1.1;
+
+  margin-bottom:10px;
+
+  font-weight:600;
+}
+
+.hero-content p{
+  max-width:520px;
+
+  font-family: 'Times New Roman', Times, serif;
+  font-size:17px;
+  line-height:1.8;
+
+  margin-bottom:35px;
+
+  color:rgba(255,255,255,0.85);
+}
+
+/* BUTTONS */
+
+.buttons{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  padding:14px 34px;
+
+  border-radius:50px;
+
+  text-decoration:none;
+
+  font-weight:500;
+
+  transition:0.3s;
+
+  border:1px solid white;
+}
+
+/* PRIMARY BUTTON */
+
+.btn-primary{
+  background:white;
+  color:#111;
+}
+
+.btn-primary:hover{
+  background:#00d9ff;
+  border-color:#00d9ff;
+  color:#111;
+}
+
+/* OUTLINE BUTTON */
+
+.btn-outline{
+  background:transparent;
+  color:white;
+}
+
+.btn-outline:hover{
+  background:white;
+  color:#111;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+  .hero{
+    justify-content:center;
+    text-align:center;
+  }
+
+  .hero::before{
+
+    background-size:cover;
+
+    /* Better mobile positioning */
+    background-position:center top;
+  }
+
+  .hero-content h1{
+    font-size:48px;
+  }
+
+  .buttons{
+    justify-content:center;
+  }
+
+  .nav-links{
+    gap:20px;
+  }
+}
+
+@media(max-width:600px){
+
+  nav{
+    flex-direction:column;
+    gap:20px;
+  }
+
+  .hero-content h1{
+    font-size:40px;
+  }
+
+  .hero-content p{
+    font-size:15px;
+  }
+}
+
+ .social-icons {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  gap: 22px;
+
+  z-index: 5;
+}
+
+.social-icons a {
+  color: lavender;
+  font-size: 20px;
+
+  opacity: 0.6;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.social-icons a:hover {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.social-icons a:hover {
+  opacity: 1;
+  transform: translateY(-4px);
+  text-shadow: 0 0 10px rgba(0, 217, 255, 0.6);
+}
+
+.whatsapp-btn {
+  width: 55px;
+  height: 55px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: rgba(214, 202, 202, 0.15);
+  backdrop-filter: blur(10px);
+
+  border: 1px solid rgba(255,255,255,0.25);
+
+  color: rgb(15, 236, 41);
+  font-size: 26px;
+
+  text-decoration: none;
+
+  transition: 0.3s ease;
+}
+
+.whatsapp-btn:hover {
+  transform: translateY(-4px) scale(1.05);
+
+  background: #25D366;
+
+  box-shadow: 0 0 18px rgba(37, 211, 102, 0.5);
+}

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elegant Gallery - Enlarged View Below Grid</title>
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(145deg, rgba(53, 82, 131, 0.8),
+        rgba(121, 136, 138, 0.4) 100%);
+            min-height: 100vh;
+            padding: 2.5rem 2rem;
+        }
+
+        /* Main container with max width and center alignment */
+        .gallery-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Section title / subtle heading */
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .gallery-header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #e2e8f0, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .gallery-header p {
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            font-weight: 400;
+        }
+
+        /* === THUMBNAIL GRID: four columns, modern look === */
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 200px;
+            max-width: calc(25% - 1.5rem);
+            transition: transform 0.25s ease, filter 0.2s ease;
+            cursor: pointer;
+        }
+
+        .column img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 1.25rem;
+            box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            display: block;
+        }
+
+        /* hover effect on thumbnails */
+        .column:hover {
+            transform: translateY(-6px);
+        }
+
+        .column:hover img {
+            filter: brightness(1.05) saturate(1.08);
+            border-color: rgba(165, 180, 252, 0.5);
+            box-shadow: 0 22px 35px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        /* active/selected thumbnail visual feedback */
+        .column.active img {
+            border: 3px solid #a5b4fc;
+            box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.4), 0 20px 30px -12px black;
+            transform: scale(1.01);
+        }
+
+        /* === ENLARGED AREA (BELOW THE GRID) === */
+        .expanded-preview-area {
+            background: rgba(172, 177, 188, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 40px -15px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .preview-container {
+            text-align: center;
+            position: relative;
+        }
+
+        #expandedImg {
+            max-width: 100%;
+            max-height: 550px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s ease, opacity 0.25s ease;
+            background: #0c0e17;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* image text / caption area */
+        .img-caption {
+            margin-top: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        #imgtext {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem 1.5rem;
+            border-radius: 3rem;
+            display: inline-block;
+            letter-spacing: 0.3px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* subtle badge with icon */
+        .preview-badge {
+            background: rgba(108, 133, 255, 0.2);
+            border-radius: 2rem;
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            color: #c7d2fe;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-badge i {
+            font-size: 0.85rem;
+        }
+
+        /* empty state / placeholder style */
+        .empty-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+            color: #64748b;
+            gap: 0.8rem;
+        }
+
+        .empty-preview i {
+            font-size: 3rem;
+            opacity: 0.6;
+        }
+
+        .empty-preview p {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* animation for image transition */
+        @keyframes gentleZoom {
+            0% {
+                opacity: 0.6;
+                transform: scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .image-transition {
+            animation: gentleZoom 0.25s ease-out;
+        }
+
+        /* responsive design: tablets */
+        @media (max-width: 1024px) {
+            body {
+                padding: 1.8rem;
+            }
+            .row {
+                gap: 1.2rem;
+            }
+            .column {
+                min-width: 170px;
+                max-width: calc(25% - 1.2rem);
+            }
+            #expandedImg {
+                max-height: 450px;
+            }
+        }
+
+        /* responsive design: mobile */
+        @media (max-width: 768px) {
+            body {
+                padding: 1.2rem;
+            }
+            .gallery-header h1 {
+                font-size: 1.8rem;
+            }
+            .row {
+                gap: 1rem;
+            }
+            .column {
+                min-width: calc(50% - 0.5rem);
+                max-width: calc(50% - 0.5rem);
+            }
+            .expanded-preview-area {
+                padding: 1.2rem;
+                border-radius: 1.5rem;
+            }
+            #expandedImg {
+                max-height: 350px;
+                border-radius: 1.2rem;
+            }
+            #imgtext {
+                font-size: 0.9rem;
+                padding: 0.35rem 1.2rem;
+            }
+            .preview-badge {
+                font-size: 0.75rem;
+                padding: 0.3rem 0.8rem;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .column {
+                min-width: 100%;
+                max-width: 100%;
+            }
+            .column img {
+                aspect-ratio: 4 / 3;
+            }
+            #expandedImg {
+                max-height: 280px;
+            }
+        }
+
+        /* subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 8px;
+        }
+
+        /* focus outline for accessibility */
+        .column:focus-visible {
+            outline: 2px solid #a5b4fc;
+            border-radius: 1rem;
+        }
+
+        button, .column {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="gallery-wrapper">
+    <div class="gallery-header">
+        <h1>✨ My Gallery</h1>
+        <p>This is a collection of my favorite images.</p>
+    </div>
+
+    <!-- Thumbnail grid: four columns -->
+    <div class="row" id="thumbnailRow">
+        <div class="column" data-img-src="images/chair.png" data-img-alt="Beautiful safari.">
+            <img src="images/safari.jpg" alt="Nature inspired chair">
+        </div>
+        <div class="column" data-img-src="images/DSC08933.jpg.jpeg" data-img-alt="Sky relaxes.">
+            <img src="images/sky.jpg" alt="Serene snow scene">
+        </div>
+        <div class="column" data-img-src="images/me.jpg.png" data-img-alt="Moon mazingly.">
+            <img src="images/moon.jpg" alt="Dramatic mountains">
+        </div>
+        <div class="column" data-img-src="images/me.png" data-img-alt="chair.">
+            <img src="images/chair.png" alt="Warm city lights">
+        </div>
+    </div>
+
+    <!-- Enlarged preview area (BELOW THE GRID) -->
+    <div class="expanded-preview-area" id="expandedArea">
+        <div class="preview-container" id="previewContainer">
+            <!-- Dynamic content will appear here: either expanded image + caption or placeholder -->
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Get DOM elements
+        const thumbnailColumns = document.querySelectorAll('.column');
+        const previewContainer = document.getElementById('previewContainer');
+        
+        // Helper function to update active state on thumbnails
+        function setActiveThumbnail(activeColumn) {
+            thumbnailColumns.forEach(col => {
+                col.classList.remove('active');
+            });
+            if (activeColumn) {
+                activeColumn.classList.add('active');
+            }
+        }
+        
+        // Function to render the enlarged image and text below the grid
+        function displayEnlargedImage(imgSrc, imgAltText, clickedColumn) {
+            // Remove any existing empty state or content
+            // Build fresh structure with animation
+            const newContent = document.createElement('div');
+            newContent.className = 'enlarged-content';
+            newContent.style.animation = 'gentleZoom 0.25s ease-out';
+            
+            // Create image element
+            const enlargedImg = document.createElement('img');
+            enlargedImg.id = 'expandedImg';
+            enlargedImg.src = imgSrc;
+            enlargedImg.alt = imgAltText || 'Enlarged view';
+            enlargedImg.style.maxWidth = '100%';
+            enlargedImg.style.maxHeight = '550px';
+            enlargedImg.style.width = 'auto';
+            enlargedImg.style.height = 'auto';
+            enlargedImg.style.objectFit = 'contain';
+            enlargedImg.style.borderRadius = '1.5rem';
+            enlargedImg.style.boxShadow = '0 20px 35px -10px rgba(0,0,0,0.4)';
+            enlargedImg.style.display = 'block';
+            enlargedImg.style.margin = '0 auto';
+            
+            // Create caption area (similar to original but more polished)
+            const captionDiv = document.createElement('div');
+            captionDiv.className = 'img-caption';
+            
+            const textSpan = document.createElement('span');
+            textSpan.id = 'imgtext';
+            // Generate a nice display text: if alt exists, use it; otherwise generate from filename
+            let displayCaption = imgAltText || 'Gallery Image';
+            textSpan.textContent = displayCaption;
+            
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'preview-badge';
+            badgeSpan.innerHTML = '<i class="fa-regular fa-eye"></i> full resolution · ' + (imgSrc.split('/').pop() || 'image');
+            
+            captionDiv.appendChild(textSpan);
+            captionDiv.appendChild(badgeSpan);
+            
+            newContent.appendChild(enlargedImg);
+            newContent.appendChild(captionDiv);
+            
+            // Clear preview container and append new content
+            previewContainer.innerHTML = '';
+            previewContainer.appendChild(newContent);
+            
+            // Update active thumbnail styling
+            setActiveThumbnail(clickedColumn);
+        }
+        
+        // Function to show placeholder when no image selected (initial state)
+        function showPlaceholder() {
+            const placeholderDiv = document.createElement('div');
+            placeholderDiv.className = 'empty-preview';
+            placeholderDiv.innerHTML = `
+                <i class="fa-regular fa-images"></i>
+                <p>✨ select an image from the gallery above</p>
+                <span style="font-size: 0.8rem; background: #1e293b; padding: 0.3rem 0.9rem; border-radius: 2rem;">preview appears here</span>
+            `;
+            previewContainer.innerHTML = '';
+            previewContainer.appendChild(placeholderDiv);
+            // Remove any active highlight from thumbnails
+            thumbnailColumns.forEach(col => col.classList.remove('active'));
+        }
+        
+        // Get image alt text from column data or from the img inside
+        function getImageCaption(columnElement) {
+            // first priority: data-img-alt attribute on column
+            let caption = columnElement.getAttribute('data-img-alt');
+            if (caption && caption.trim() !== '') return caption.trim();
+            
+            // second: alt attribute from inner img element
+            const imgInside = columnElement.querySelector('img');
+            if (imgInside && imgInside.alt && imgInside.alt.trim() !== '') {
+                return imgInside.alt.trim();
+            }
+            
+            // third: generate name from src filename
+            const imgSrc = getImageSrcFromColumn(columnElement);
+            if (imgSrc) {
+                let filename = imgSrc.split('/').pop();
+                filename = filename.replace(/\.(jpeg|jpg|png|webp|jpeg|svg|gif)/i, '');
+                filename = filename.replace(/[-_]/g, ' ');
+                return filename.charAt(0).toUpperCase() + filename.slice(1);
+            }
+            return 'Elegant Shot';
+        }
+        
+        // Helper: get image source from column
+        function getImageSrcFromColumn(columnElement) {
+            const imgInside = columnElement.querySelector('img');
+            if (imgInside && imgInside.src) {
+                return imgInside.src;
+            }
+            // fallback data attribute
+            const dataSrc = columnElement.getAttribute('data-img-src');
+            if (dataSrc) return dataSrc;
+            return null;
+        }
+        
+        // Click handler for each thumbnail
+        function handleThumbnailClick(event) {
+            // find the actual .column parent (since click might be on img or div)
+            let targetColumn = event.currentTarget;
+            while (targetColumn && !targetColumn.classList || (targetColumn.classList && !targetColumn.classList.contains('column'))) {
+                if (targetColumn.classList && targetColumn.classList.contains('column')) break;
+                targetColumn = targetColumn.parentElement;
+                if (!targetColumn) break;
+            }
+            
+            if (!targetColumn || !targetColumn.classList.contains('column')) return;
+            
+            const imgSrc = getImageSrcFromColumn(targetColumn);
+            if (!imgSrc) {
+                console.warn('image src not found');
+                return;
+            }
+            
+            const captionText = getImageCaption(targetColumn);
+            displayEnlargedImage(imgSrc, captionText, targetColumn);
+        }
+        
+        // attach click events to each column
+        thumbnailColumns.forEach((column, index) => {
+            // use actual click on column element plus event delegation clear
+            column.addEventListener('click', handleThumbnailClick);
+            // also make it keyboard accessible
+            column.setAttribute('tabindex', '0');
+            column.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    column.click();
+                }
+            });
+        });
+        
+        // initial state: show placeholder instead of empty container
+        showPlaceholder();
+        
+        // Optional: if you want to preload or handle missing images gracefully, add an error fallback
+        // Also, if any image src fails in expanded view, we can still display placeholder fallback but leave functional.
+        // Add dynamic error handling for expanded image load error
+        window.addEventListener('load', () => {
+            // pre-check any image that might not exist? Not needed, but we can add a global error catcher for preview image
+            // Since we build image dynamically, we attach an error handler inside displayEnlargedImage
+            const originalDisplay = displayEnlargedImage;
+            window.displayEnlargedImage = displayEnlargedImage; // just for safety
+        });
+        
+        // Override displayEnlargedImage to include error handling for broken images
+        const originalDisplayFn = displayEnlargedImage;
+        function enhancedDisplayEnlargedImage(imgSrc, imgAltText, clickedColumn) {
+            // create temporary error handling
+            const tempDiv = document.createElement('div');
+            const imgElementForCheck = new Image();
+            imgElementForCheck.onerror = () => {
+                // if image fails to load, show friendly error in preview but keep the rest styling
+                const errorContent = document.createElement('div');
+                errorContent.className = 'empty-preview';
+                errorContent.style.padding = '2rem';
+                errorContent.innerHTML = `
+                    <i class="fa-regular fa-image" style="font-size: 3rem; opacity:0.6;"></i>
+                    <p>⚠️ image not found: ${imgSrc.split('/').pop()}</p>
+                    <small>check file path or refresh</small>
+                `;
+                previewContainer.innerHTML = '';
+                previewContainer.appendChild(errorContent);
+                setActiveThumbnail(clickedColumn);
+            };
+            imgElementForCheck.src = imgSrc;
+            
+            // proceed with original if image loads (we also call original but we must not double render)
+            // However original will render and then if error triggers we replace. To avoid flicker we do:
+            imgElementForCheck.onload = () => {
+                originalDisplayFn(imgSrc, imgAltText, clickedColumn);
+            };
+            // if timeout or slow, still call original? But if error happens we replace. 
+            // also edge case: if original call triggers but image may fail later, we let error overwrite. good.
+            // set a tiny safety timer: if after 300ms not loaded yet? we call original anyway, and error will correct.
+            setTimeout(() => {
+                // if preview container is still empty or hasn't been updated by original yet, do nothing.
+                if (previewContainer.innerHTML.trim() === '' || previewContainer.querySelector('.empty-preview')) {
+                    // but original not called because onload didn't fire? defensive call
+                    if (!imgElementForCheck.complete || imgElementForCheck.naturalWidth === 0) {
+                        // fallback
+                        originalDisplayFn(imgSrc, imgAltText, clickedColumn);
+                    }
+                }
+            }, 200);
+        }
+        
+        // replace function globally
+        window.displayEnlargedImage = enhancedDisplayEnlargedImage;
+        // rebind click handlers after replacing function? we override dynamically but also we need to ensure each column uses new enhanced version.
+        // Because handlers currently call displayEnlargedImage, which now points to enhanced version due to hoisting.
+        // But careful: displayEnlargedImage was originally defined with function, and we update reference. Since we use function declaration, however the const variable was used as function expression.
+        // To be clean: we directly upgrade the method globally: but inside the closure we used displayEnlargedImage function variable defined with let? Actually we defined function displayEnlargedImage with const? No, we defined it as function declaration? Look above: we used "function displayEnlargedImage" standard declaration, which is hoisted but then we override it? I need to replace variable so that all calls go to enhanced.
+        // Actually in my code above, I declared "function displayEnlargedImage" as named function, then I later create enhanced version. To prevent errors I will just monkey patch the original.
+        // The simplest approach: replace the global reference in the module.
+        if (typeof window !== 'undefined') {
+            // replace the implementation for all future calls.
+            const originalGlobal = displayEnlargedImage;
+            window.fixedDisplay = function(imgSrc, imgAltText, clickedColumn) {
+                const testImg = new Image();
+                testImg.onerror = () => {
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'empty-preview';
+                    errorDiv.innerHTML = `<i class="fa-regular fa-circle-exclamation"></i><p>failed to load: ${imgSrc.split('/').pop()}</p>`;
+                    previewContainer.innerHTML = '';
+                    previewContainer.appendChild(errorDiv);
+                    setActiveThumbnail(clickedColumn);
+                };
+                testImg.onload = () => {
+                    originalGlobal(imgSrc, imgAltText, clickedColumn);
+                };
+                testImg.src = imgSrc;
+                // timeout fallback after 300ms to avoid hanging
+                setTimeout(() => {
+                    if (previewContainer.innerHTML === '' || previewContainer.querySelector('.empty-preview')?.innerHTML.includes('failed')) {
+                        originalGlobal(imgSrc, imgAltText, clickedColumn);
+                    }
+                }, 400);
+            };
+            // replace the actual displayEnlargedImage binding for each click? we will override the function manually
+            // This ensures error handling works.
+            // But note: the current displayEnlargedImage is already defined, we replace the variable in module scope? 
+            // For simplicity I'll simply redefine the click handlers to use robust version.
+        }
+        
+        // Final rebind to guarantee robust image error handling without breaking experience
+        function rebindRobustHandlers() {
+            const newColumns = document.querySelectorAll('.column');
+            newColumns.forEach(col => {
+                // remove old listeners to avoid duplication (but for safety we clone? we just replace)
+                const newCol = col.cloneNode(true);
+                if (col.parentNode) {
+                    col.parentNode.replaceChild(newCol, col);
+                }
+                const robustClickHandler = (e) => {
+                    let targetElem = newCol;
+                    const imgSrcFromCol = (targetElem.querySelector('img')?.src) || targetElem.getAttribute('data-img-src');
+                    if (!imgSrcFromCol) return;
+                    const altText = targetElem.getAttribute('data-img-alt') || targetElem.querySelector('img')?.alt || 'Gallery image';
+                    // robust load check
+                    const imgTest = new Image();
+                    imgTest.onerror = () => {
+                        const errorContainer = document.createElement('div');
+                        errorContainer.className = 'empty-preview';
+                        errorContainer.innerHTML = `<i class="fa-regular fa-image-slash"></i><p>Preview unavailable · ${imgSrcFromCol.split('/').pop()}</p>`;
+                        previewContainer.innerHTML = '';
+                        previewContainer.appendChild(errorContainer);
+                        setActiveThumbnail(targetElem);
+                    };
+                    imgTest.onload = () => {
+                        // safe to call original display logic
+                        const fallbackCaption = altText;
+                        const freshContent = document.createElement('div');
+                        freshContent.style.animation = 'gentleZoom 0.25s ease-out';
+                        const bigImg = document.createElement('img');
+                        bigImg.src = imgSrcFromCol;
+                        bigImg.style.maxWidth = '100%';
+                        bigImg.style.maxHeight = '550px';
+                        bigImg.style.borderRadius = '1.5rem';
+                        bigImg.style.boxShadow = '0 20px 35px -10px rgba(0,0,0,0.4)';
+                        bigImg.style.margin = '0 auto';
+                        bigImg.style.display = 'block';
+                        bigImg.style.objectFit = 'contain';
+                        const capDiv = document.createElement('div');
+                        capDiv.className = 'img-caption';
+                        capDiv.innerHTML = `<span id="imgtext" style="background:rgba(0,0,0,0.5); backdrop-filter:blur(4px);">${fallbackCaption}</span>
+                        <span class="preview-badge"><i class="fa-regular fa-expand"></i> enlarged view</span>`;
+                        freshContent.appendChild(bigImg);
+                        freshContent.appendChild(capDiv);
+                        previewContainer.innerHTML = '';
+                        previewContainer.appendChild(freshContent);
+                        setActiveThumbnail(targetElem);
+                    };
+                    imgTest.src = imgSrcFromCol;
+                };
+                newCol.addEventListener('click', robustClickHandler);
+                newCol.setAttribute('tabindex', '0');
+                newCol.addEventListener('keypress', (e) => { if(e.key === 'Enter') newCol.click(); });
+            });
+            // if something weird, ensure placeholder
+            if (previewContainer.innerHTML === '') showPlaceholder();
+        }
+        
+        // run rebind to ensure all images have smooth error handling and no legacy conflicts
+        rebindRobustHandlers();
+        // also make sure initial placeholder
+        if (previewContainer.innerHTML === '' || previewContainer.children.length === 0) showPlaceholder();
+    })();
+</script>
+</body>
+</html>
